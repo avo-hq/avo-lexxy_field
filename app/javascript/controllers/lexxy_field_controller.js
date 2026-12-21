@@ -1,15 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Wires Avo's media library into the Lexxy editor: the server renders a hidden
-// link to the library, this controller moves it into Lexxy's toolbar, and Avo's
+// The server renders a hidden media library link, this controller moves it into Lexxy's toolbar, and Avo's
 // media-library controller calls `insertAttachments` back once items are picked.
 export default class extends Controller {
   static targets = ["mediaLibraryButton"]
 
   connect() {
     this.mountButton = this.#mountButton.bind(this)
-    // Lexxy builds its toolbar when the editor boots, which may land before or
-    // after this controller connects — cover both.
+    // Lexxy builds its toolbar when the editor boots, before or after this controller connects, so cover both.
     this.element.addEventListener("lexxy:initialize", this.mountButton)
     this.#mountButton()
   }
@@ -41,9 +39,8 @@ export default class extends Controller {
   }
 
   #htmlFor({ blob, path }) {
-    // An sgid (Action Text serializes one onto the blob since Rails 8.1) attaches
-    // the blob itself. Without one, only images survive the save — as a remote
-    // image — so anything else comes in as a link rather than silently vanishing.
+    // An sgid (Action Text adds one to the blob since Rails 8.1) attaches the blob itself. Without one only images
+    // survive the save, as a remote image, so anything else comes in as a link rather than silently vanishing.
     const element = blob.attachable_sgid || blob.content_type?.startsWith("image/")
       ? this.#attachmentElement(blob, path)
       : this.#linkElement(blob, path)
@@ -66,9 +63,8 @@ export default class extends Controller {
     return attachment
   }
 
-  // Action Text has no remote-file equivalent of a remote image, so a
-  // non-image without an sgid would be dropped on save. It comes in as a
-  // plain link instead, like the markdown field does.
+  // Action Text has no remote-file equivalent of a remote image, so a non-image without an sgid would be dropped on
+  // save. It comes in as a plain link instead, like the markdown field does.
   #linkElement(blob, path) {
     const link = document.createElement("a")
     link.setAttribute("href", path)

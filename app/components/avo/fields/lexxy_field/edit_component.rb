@@ -6,14 +6,12 @@ class Avo::Fields::LexxyField::EditComponent < Avo::Fields::EditComponent
       # Rails 8.0/8.1: the lexxy gem prepends its own tag helper.
       helpers.lexxy_rich_textarea_tag field_name, @field.value, editor_options
     else
-      # Rails 8.2+: Action Text renders through the editor adapter, which the
-      # lexxy gem registers as the default editor.
+      # Rails 8.2+: Action Text renders through the editor adapter, which the lexxy gem registers as the default editor.
       helpers.rich_textarea_tag field_name, @field.value, editor_options
     end
   end
 
-  # A picked blob lands in the content as an attachment, so a field with
-  # attachments disabled has nowhere to put it.
+  # A picked blob lands in the content as an attachment, so a field with attachments disabled has nowhere to put it.
   def media_library?
     !@field.attachments_disabled && Avo::MediaLibrary.configuration.visible?
   end
